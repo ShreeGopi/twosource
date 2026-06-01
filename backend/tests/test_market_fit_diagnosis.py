@@ -103,6 +103,8 @@ def test_diagnosis_builder_creates_expected_gaps_and_zones() -> None:
     assert diagnosis["diagnosis_status"] == DiagnosisStatus.diagnosis_ready.value
     assert diagnosis["optional_proof_repairs"]
     assert all("source_gap" in item for item in diagnosis["optional_proof_repairs"])
+    bottlenecks = {item["bottleneck"] for item in diagnosis["proof_bottlenecks"]}
+    assert all(item["source_gap"] in bottlenecks for item in diagnosis["optional_proof_repairs"])
     assert "Compared against 3 pasted job descriptions." in diagnosis["evidence_basis"]
     assert any(item["area"] == "API/backend evidence" and item["label"] == "limited_but_real" for item in diagnosis["strong_zone"])
     assert any(item["summary"] == "Not shown but demanded by market" for item in diagnosis["skill_gaps"])

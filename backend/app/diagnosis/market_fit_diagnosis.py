@@ -374,7 +374,7 @@ def build_optional_proof_repairs(proof_gaps: list[dict[str, Any]], proof_bottlen
             {
                 "action": "Deploy the strongest verified repo and add the live URL.",
                 "reason": "This follows from the missing live product proof bottleneck.",
-                "source_gap": "missing_live_proof",
+                "source_gap": "Missing live product proof",
                 "proof_outcome": "Upgrades proof from repository-only to live-supported if the URL works.",
             }
         )
@@ -383,7 +383,7 @@ def build_optional_proof_repairs(proof_gaps: list[dict[str, Any]], proof_bottlen
             {
                 "action": "Replace localhost or invalid homepage URLs with a real deployed URL.",
                 "reason": "This follows from invalid or localhost live proof.",
-                "source_gap": "invalid_live_url",
+                "source_gap": "Invalid or localhost live URL",
                 "proof_outcome": "Removes production-proof rejection caused by localhost or invalid URLs.",
             }
         )
@@ -393,17 +393,27 @@ def build_optional_proof_repairs(proof_gaps: list[dict[str, Any]], proof_bottlen
             {
                 "action": f"Make weak README-only evidence visible through dependencies, config, source, tests, or live product: {', '.join(weak)}.",
                 "reason": "This follows from weak repo evidence under market demand.",
-                "source_gap": "weak_repo_evidence",
+                "source_gap": "Weak README-only proof",
                 "proof_outcome": "Moves proof from weak README-level evidence toward stronger repo evidence.",
             }
         )
-    claimed_or_missing = [gap["skill"] for gap in proof_gaps if gap.get("gap_type") in {"not_claimed", "claimed_but_not_evidenced"}][:3]
-    if claimed_or_missing:
+    missing = [gap["skill"] for gap in proof_gaps if gap.get("gap_type") == "not_claimed"][:3]
+    if missing:
         repairs.append(
             {
-                "action": f"Add visible repo or live proof only if these skills remain part of the target market: {', '.join(claimed_or_missing)}.",
-                "reason": "This follows from market-demanded skills with missing or claimed-only proof.",
-                "source_gap": "not_claimed_or_claimed_but_not_evidenced",
+                "action": f"Add visible repo or live proof only if these skills remain part of the target market: {', '.join(missing)}.",
+                "reason": "This follows from market demands not shown in inspected proof.",
+                "source_gap": "Market demands not shown in proof",
+                "proof_outcome": "Turns unsupported market demand into inspectable proof.",
+            }
+        )
+    claimed = [gap["skill"] for gap in proof_gaps if gap.get("gap_type") == "claimed_but_not_evidenced"][:3]
+    if claimed:
+        repairs.append(
+            {
+                "action": f"Add visible repo or live proof for claimed-only market skills: {', '.join(claimed)}.",
+                "reason": "This follows from claimed-only skills under market demand.",
+                "source_gap": "Claimed-only skills",
                 "proof_outcome": "Turns unsupported market demand into inspectable proof.",
             }
         )
